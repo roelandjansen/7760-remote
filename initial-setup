@@ -1,0 +1,56 @@
+
+192.168.1.2	switch-2	SG350-10MP	GE 1		uplink from/to switch 3	
+						GE 7		display --> laptop
+						GE10		uplink port from internet
+192.168.1.11	switch-3	SG350-10MP	GE 1		uplink from/to switch 1	
+						GE2		n/c
+						GE6		n/c
+						GE7		LAN port IC7760 RF DECK	
+		
+IC-7760 RC head config
+IP address (LAN)		192.168.1.15
+IP address (CONTROLLER)		192.168.1.16
+IP address (RF Deck)		192.168.1.17
+subnet mask 			/24
+default GW			192.168.1.7
+primary DNS			8.8.4.4
+secondary DNS			1.1.1.1
+Controller connection (VIA LAN) LAN (in same segment)
+
+1) LAN (in same segment)			(current setup)
+2) LAN (from different segment)			N/A
+3) LAN (by on controller port forward)
+4) LAN (by on RF Desk port forward
+5) internet (by on both sides port forward)
+6) internet (by controller port forward)
+7) internet (by L2 VPN in same segment)		N/A
+8) internet (by L3 VPN from different segment)	N/A												
+9) internet (with static ip address
+
+the RC is connected to the console port of the deck and can be pinged
+the RF desk cannot be pinged; if I disconnect deck LAN or disconect controller 
+ICMP .15 stops. e.g. deck acts as a bridge
+
+CIV ports	UDP/50011, UDP/50012, UDP/50013 (shifted 10 ports yes)
+RF Deck		TCP/50101, TCP/50102
+		UDP/50101, UDP/50103, UDP/50104, UDP/50105
+			
+
+router has public IP address pa3met.com  188.213.94.4
+understands hairpin NAT
+unserstand NAT.
+no PAT used
+
+
+what I want is a setup that can be used with
+
+RS-BA1 LAN or internet, with or without RC conencted 	
+RC LAN to deck or internet
+
+e.g. config the RC and deck remote or at home
+DHCP available, the deck has a fixed ip address on LAN
+don't want changes in RC if used LAN or Internet
+
+If needed provide information to create a spanport config for tcpdumping.
+
+make it a downloadable raw  .md file 
