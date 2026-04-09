@@ -1,0 +1,33 @@
+Cisco Span Port (Troubleshooting): • To monitor RF Deck traffic from Switch-2 (GE 7): • 
+
+Switch-3 (Source): 
+
+monitor session 1 destination interface ge1 network 
+monitor session 1 source interface ge7 both 
+
+Switch-2 (Dest): 
+
+monitor session 1 source interface ge1 
+monitor session 1 destination interface ge7 
+
+
+
+deck 	192.168.1.17
+00:90:c7:15:70:1e
+
+
+tcpdump -i eth0 -n -e -s 0 -w deck_capture.pcap
+
+tcpdump -i eth0 -n ether host 00:90:c7:15:70:1e
+
+switch off
+
+switch-3
+no monitor session 1
+
+
+
+http://fritz.box/html/capture.html
+#cap 
+
+
