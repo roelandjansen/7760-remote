@@ -1,13 +1,10 @@
-span
+
 
   To prevent the IP stack from hanging after several days:                    
                                                                               
-  1. Physical Decoupling: Physically disconnect the proprietary control cable 
-  between the RC Head and RF Deck. Use ONLY the LAN ports. This prevents MAC  
-  address "flapping" between identities.                                      
-  2. ARP Management: If the rig hangs, use your Cisco SG350 switches to       
+  1. ARP Management: If the rig hangs, use your Cisco SG350 switches to       
   monitor for ARP conflicts.                                                  
-  3. Cisco Span Port (Troubleshooting):                                       
+  2. Cisco Span Port (Troubleshooting):                                       
     • To monitor RF Deck traffic from Switch-2 (GE 7):                        
     •  Switch-3 (Source): monitor session 1 destination interface ge1 network;
     monitor session 1 source interface ge7 both                               
