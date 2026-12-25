@@ -13,12 +13,12 @@ monitor session 1 destination interface ge7
 
 
 deck 	192.168.1.17
-00:90:c7:15:70:1e
+<deck-mac>
 
 
 tcpdump -i eth0 -n -e -s 0 -w deck_capture.pcap
 
-tcpdump -i eth0 -n ether host 00:90:c7:15:70:1e
+tcpdump -i eth0 -n ether host <deck-mac>
 
 switch off
 
@@ -29,6 +29,6 @@ no monitor session 1
 fritzbox stuff
 
 http://fritz.box/html/capture.html
-#cap 
+(a capture holds the login and audio: delete it after use, do not commit it)
 
 

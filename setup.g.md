@@ -1,73 +1,70 @@
-# IC-7760 Unified "Universal" Network Configuration
-# Version: 1.14+ Optimized
-# Strategy: "Always-Remote" logic with Hairpin NAT
+# IC-7760 Network Configuration, Short Checklist
 
-## 1. Network Infrastructure (Home Base)
-This setup relies on your router's ability to loop back external traffic (Hairpin NAT).
+Version: 1.14+
 
-*   **Public Address:** `pa3met.com` (188.213.94.4)
-*   **Default Gateway:** `192.168.1.7`
-*   **RF Deck IP:** `192.168.1.17` (Static - Set outside DHCP range)
-*   **RC Head IP:** DHCP assigned (Allows portability)
+Checklist for [IC7760-network-setup.md](IC7760-network-setup.md), which has the details
+and is right where they differ. `rig.example.net` stands for the real name.
+
+## 1. Network at home
+
+* **Default gateway:** `192.168.1.7`
+* **RS-BA1 target, IP Address (LAN):** `192.168.1.15` (static)
+* **RC head, IP Address (Controller):** `192.168.1.16` (static)
+* **RF deck:** `192.168.1.17` (static, outside the DHCP range)
 
 ---
 
-## 2. Port Forwarding (Router Settings)
-Forward the following ports to the RF Deck Internal IP (**192.168.1.17**).
+## 2. Remote access
 
+Use a VPN to the home network and forward only the port of the VPN itself.
 
-| Function | Protocol | Port(s) | Note |
+Without a VPN, forward these, for known source addresses only:
+
+| Function | Protocol | Port(s) | To |
 | :--- | :--- | :--- | :--- |
-| **CI-V Control** | UDP | `50011-50013` | Shifted +10 for your environment |
-| **Control/Data** | TCP/UDP | `50101` | Primary session port |
-| **Scope Data** | TCP | `50102` | High bandwidth |
-| **Streaming** | UDP | `50103-50105` | Audio/Voice streaming |
+| **RS-BA1** control, serial (CI-V), audio | UDP | `50011-50013` | `192.168.1.15` |
+| **RC head** control/audio | TCP+UDP | `50101` | `192.168.1.17` |
+| **RC head** control | TCP | `50102` | `192.168.1.17` |
+| **RC head** audio/data | UDP | `50103-50105` | `192.168.1.17` |
+
+The forwards for the controller side belong on the router where the RC head is, not here.
 
 ---
 
-## 3. RF Deck Settings (Permanent)
-Go to `MENU » SET > Network > Controller Connection (via LAN)`
+## 3. RF deck settings
 
-*   **Connection Route:** `Internet (by on RF Deck Port FWD)`
-*   **RF Deck side Settings:**
-    *   **IP Address (RF Deck):** `192.168.1.17`
-    *   **Subnet Mask:** `255.255.255.0`
-    *   **Default Gateway:** `192.168.1.7`
-*   **Audio Retransmission (v1.12+):** `ON` (Critical for remote stability)
+`MENU » SET > Network > Controller Connection (via LAN) > RF Deck side Settings`
+
+* **IP Address (RF Deck):** `192.168.1.17`
+* **Subnet Mask:** `255.255.255.0`
+* **Default Gateway:** `192.168.1.7`
 
 ---
 
-## 4. RC-7760 Head Settings (Permanent/Portable)
-These settings never change, whether you are at home or away.
+## 4. RC head settings
 
-*   **DHCP:** `ON`
-*   **Connection Destination:** `pa3met.com`
-*   **Audio Buffer (via Internet):** `60ms`
-    *   *Note: Using a higher buffer prevents the internal IP stack from crashing during NAT state transitions.*
-
----
-
-## 5. RS-BA1 Setup (Independent Mode)
-RS-BA1 will connect directly to the RF Deck regardless of the RC Head's status.
-
-*   **Remote Utility:** Add New Radio.
-*   **Network Address:** `pa3met.com`
-*   **CI-V Port:** `50011` (Matches your +10 shift)
-*   **Control Port:** `50101`
+* **DHCP:** `OFF` at home, because RS-BA1 connects to `.15`
+* **Connection Route:** `LAN (in Same Segment)` at home, one of the VPN modes when away.
+  Restart after a change.
+* **Connection Destination:** `rig.example.net`, only with forwarded ports
+* **Audio Buffer (via Internet):** start at the default of 30 ms, raise it when audio breaks up
+* **Audio Retransmission (v1.12+):** `ON`
 
 ---
 
-## 6. Stability & Monitoring (Prevention of "Internal Bork")
-To prevent the IP stack from hanging after several days:
+## 5. RS-BA1
 
-1.  **Physical Decoupling:** Physically **disconnect** the proprietary control cable between the RC Head and RF Deck. Use ONLY the LAN ports. This prevents MAC address "flapping" between identities.
-2.  **ARP Management:** If the rig hangs, use your Cisco SG350 switches to monitor for ARP conflicts.
-3.  **Cisco Span Port (Troubleshooting):**
-    *   To monitor RF Deck traffic from Switch-2 (GE 7):
-    *   `Switch-3 (Source): monitor session 1 destination interface ge1 network; monitor session 1 source interface ge7 both`
-    *   `Switch-2 (Dest): monitor session 1 source interface ge1; monitor session 1 destination interface ge7`
+* **Remote Utility:** Add New Radio
+* **Network address:** `192.168.1.15`, at home and over the VPN
+* **Control port:** `50011`, serial port `50012`, audio port `50013`
 
 ---
-**Recovery Note:** If the config "borks," perform a **Power Cycle of the RF Deck only** via the rear physical switch. This clears the internal NAT state table without requiring a full Reset.
 
+## 6. When the IP stack hangs after several days
 
+1.  **Control cable:** the first pairing needs it. After that, try without the cable, on
+    LAN only: this is meant to prevent one MAC address showing up for two units.
+2.  **ARP:** look for address conflicts on the SG350 switches.
+3.  **SPAN port:** see the SPAN section of the main document. Delete captures after use.
+
+**Recovery:** power cycle the RF deck only, with the switch at the rear.
