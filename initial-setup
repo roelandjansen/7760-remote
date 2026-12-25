@@ -36,7 +36,7 @@ RF Deck		TCP/50101, TCP/50102
 		UDP/50101, UDP/50103, UDP/50104, UDP/50105
 			
 
-router has public IP address pa3met.com  188.213.94.4
+router has public IP address rig.example.net  <public-ip>
 understands hairpin NAT
 unserstand NAT.
 no PAT used

@@ -1,0 +1,4 @@
+# Packet captures hold logins and audio
+*.pcap
+*.pcapng
+*.cap
